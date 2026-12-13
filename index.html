@@ -24,8 +24,7 @@ video{width:100%;height:100%;object-fit:cover}
 #shot:active{transform:scale(.92)}
 #thumb{width:52px;height:52px;border-radius:10px;background:#222 center/cover;border:2px solid #444}
 #acts{position:absolute;left:12px;right:12px;bottom:16px;display:none;justify-content:center;gap:12px}
-#copy{flex:1.4;max-width:260px;min-height:68px;background:#fff;color:#000;border:0;border-radius:34px;font-size:24px;font-weight:700}
-#send{flex:1;max-width:200px;min-height:68px;background:#d97757;color:#fff;border:0;border-radius:34px;font-size:17px;font-weight:600}
+#copy{flex:1;max-width:320px;min-height:68px;background:#fff;color:#000;border:0;border-radius:34px;font-size:24px;font-weight:700}
 #flip{width:52px;height:52px;border-radius:50%;border:0;background:#222;color:#fff;font-size:22px}
 #gal{position:fixed;inset:0;background:#111;display:none;flex-direction:column}
 #gal header{display:flex;justify-content:space-between;align-items:center;padding:calc(12px + env(safe-area-inset-top)) 16px 12px}
@@ -42,7 +41,7 @@ video{width:100%;height:100%;object-fit:cover}
     <video id="v" playsinline autoplay muted></video>
     <div id="flash"></div>
     <div id="msg"></div>
-    <div id="acts"><button id="copy">복사</button><button id="send">Claude로 보내기</button></div>
+    <div id="acts"><button id="copy">복사</button></div>
   </div>
   <div id="bar">
     <button id="thumb" aria-label="찍은 사진 보기"></button>
@@ -93,12 +92,11 @@ function render(){
   shots.forEach(s=>{
     const d=document.createElement('div'),img=document.createElement('img'),a=document.createElement('a');
     img.src=s.url;a.href=s.url;a.download=s.name;a.textContent='저장';
-    const b=document.createElement('a');b.href='#';b.textContent='Claude로 보내기';b.onclick=e=>{e.preventDefault();share([s])};
-    d.append(img,a,b);list.append(d);
+    d.append(img,a);list.append(d);
   });
 }
 
-const send=document.getElementById('send'),acts=document.getElementById('acts'),copyBtn=document.getElementById('copy');
+const acts=document.getElementById('acts'),copyBtn=document.getElementById('copy');
 function toast(t){msg.style.display='flex';msg.textContent=t;setTimeout(()=>msg.style.display='none',1800)}
 function png(blob){return new Promise(r=>{const i=new Image();i.onload=()=>{const c=document.createElement('canvas');c.width=i.naturalWidth;c.height=i.naturalHeight;c.getContext('2d').drawImage(i,0,0);c.toBlob(r,'image/png')};i.src=URL.createObjectURL(blob)})}
 copyBtn.onclick=async()=>{
@@ -106,16 +104,9 @@ copyBtn.onclick=async()=>{
   try{
     await navigator.clipboard.write([new ClipboardItem({'image/png':png(shots[0].blob)})]);
     copyBtn.textContent='복사됨 ✓';setTimeout(()=>copyBtn.textContent='복사',1500);
-    toast('복사됐어요. Claude 채팅 입력창을 길게 눌러 붙여넣으세요.');
-  }catch(e){toast('이 브라우저는 사진 복사를 지원하지 않아요. Claude로 보내기를 써 주세요.')}
+    acts.style.display='none';gal.style.display='none';toast('복사됐어요! 채팅창에 붙여넣으세요.');
+  }catch(e){toast('이 브라우저는 사진 복사를 지원하지 않아요. 썸네일을 눌러 저장해 주세요.')}
 };
-async function share(list){
-  const files=list.map(s=>new File([s.blob],s.name,{type:'image/jpeg'}));
-  if(navigator.canShare&&navigator.canShare({files})){
-    try{await navigator.share({files})}catch(e){}
-  }else{msg.style.display='flex';msg.textContent='이 브라우저는 바로 보내기를 지원하지 않아요. 썸네일을 눌러 저장한 뒤 올려 주세요.';setTimeout(()=>msg.style.display='none',2500)}
-}
-send.onclick=()=>{if(shots[0])share([shots[0]])};
 document.getElementById('shot').onclick=shoot;
 document.getElementById('flip').onclick=()=>{facing=facing==='environment'?'user':'environment';start()};
 thumb.onclick=()=>{render();gal.style.display='flex'};
